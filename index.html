@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>YouTube Booster | Auto Play & Multi-View</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+* {
+    box-sizing: border-box;
+    user-select: none;
+}
+
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: #0a0a0a;
+    color: #fff;
+    background-image: radial-gradient(circle at 15% 30%, rgba(20,20,30,0.9) 2%, #030303 90%);
+    min-height: 100vh;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    background: #0c0c0c;
+    border-bottom: 1px solid rgba(255,0,0,0.5);
+    box-shadow: 0 0 12px rgba(255,0,0,0.25);
+    backdrop-filter: blur(2px);
+}
+
+.title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.3rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ff4d4d, #ff9900);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 1px;
+    text-shadow: 0 0 5px rgba(255,0,0,0.3);
+}
+
+.icon {
+    font-size: 24px;
+    cursor: pointer;
+    color: #ff4444;
+    transition: transform 0.2s, filter 0.2s;
+}
+
+.icon:hover {
+    transform: rotate(15deg);
+    filter: drop-shadow(0 0 5px red);
+}
+
+/* INPUT SECTION */
+.inputBox {
+    padding: 14px 16px;
+    display: flex;
+    gap: 12px;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #222;
+}
+
+input {
+    flex: 1;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 40px;
+    outline: none;
+    background: #1e1e1e;
+    color: white;
+    font-size: 14px;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 0.3px;
+    transition: 0.2s;
+    border: 1px solid #333;
+}
+
+input:focus {
+    border-color: #ff3333;
+    background: #2a2a2a;
+    box-shadow: 0 0 8px rgba(255,0,0,0.4);
+}
+
+button {
+    background: linear-gradient(95deg, #e60000, #b30000);
+    border: none;
+    color: #fff;
+    padding: 0 22px;
+    border-radius: 40px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    font-family: 'Poppins', sans-serif;
+}
+
+button:hover {
+    background: linear-gradient(95deg, #ff1a1a, #cc0000);
+    transform: scale(0.97);
+    box-shadow: 0 0 10px rgba(255,0,0,0.6);
+}
+
+/* CONTROLS BAR */
+.controls {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 12px;
+    background: #0f0f0f;
+    border-bottom: 1px solid #2a2a2a;
+}
+
+select {
+    background: #181818;
+    color: white;
+    padding: 9px 16px;
+    border-radius: 40px;
+    border: 1px solid #ff4d4d;
+    font-weight: 500;
+    cursor: pointer;
+    outline: none;
+    font-family: 'Poppins', monospace;
+}
+
+.controls button {
+    padding: 8px 24px;
+    background: #2c2c2c;
+    box-shadow: none;
+    color: #ffc2c2;
+}
+
+.controls button:nth-child(2) {
+    background: #1f8a4c;
+    color: white;
+}
+.controls button:nth-child(3) {
+    background: #aa2e2e;
+}
+.controls button:nth-child(4) {
+    background: #333;
+}
+
+/* GRID LAYOUT */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    padding: 20px;
+    transition: all 0.2s;
+}
+
+.card {
+    background: #0f0f12;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1.5px solid rgba(255, 60, 60, 0.7);
+    box-shadow: 0 12px 25px -8px black;
+    transition: transform 0.2s, border-color 0.2s;
+    position: relative;
+}
+
+.card:hover {
+    border-color: #ff3a3a;
+    transform: translateY(-4px);
+}
+
+iframe {
+    width: 100%;
+    height: 190px;
+    border: none;
+    display: block;
+    background: #000;
+}
+
+.overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 28px;
+    color: rgba(255,255,240,0.85);
+    text-shadow: 0 0 8px red;
+    pointer-events: none;
+    background: rgba(0,0,0,0.3);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(2px);
+    transition: 0.2s;
+    z-index: 2;
+}
+
+.stats {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 6px;
+    text-align: center;
+    background: #0a0a0e;
+    border-top: 1px solid #2a2a2a;
+    color: #ffb7b7;
+    letter-spacing: 0.3px;
+    font-family: monospace;
+}
+
+.placeholder-msg {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    background: rgba(0,0,0,0.6);
+    border-radius: 40px;
+    font-size: 1.2rem;
+    color: #ff8a8a;
+    border: 1px dashed #ff4d4d;
+    backdrop-filter: blur(4px);
+    font-weight: 500;
+}
+
+/* responsive */
+@media (max-width: 640px) {
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    iframe {
+        height: 200px;
+    }
+    .controls {
+        gap: 8px;
+    }
+    .inputBox {
+        flex-direction: column;
+    }
+    button {
+        padding: 10px;
+    }
+}
+
+/* live glow */
+.card:active {
+    transform: scale(0.99);
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <div class="title">🔥 YT BOOSTER <span style="font-size:12px;">AUTO-PLAY</span></div>
+    <div class="icon"><i class="fas fa-bolt"></i></div>
+</div>
+
+<div class="inputBox">
+    <input id="url" placeholder="Paste YouTube link ... (https://youtu.be/... or youtube.com/watch?v=...)" type="text">
+    <button onclick="addVideo()"><i class="fas fa-plus-circle"></i> ADD</button>
+</div>
+
+<div class="controls">
+    <select id="count">
+        <option value="1">1 Player</option>
+        <option value="3" selected>3 Players</option>
+        <option value="5">5 Players</option>
+        <option value="10">10 Players</option>
+    </select>
+    <button onclick="startAll()"><i class="fas fa-play"></i> START</button>
+    <button onclick="stopAll()"><i class="fas fa-stop"></i> STOP</button>
+    <button onclick="clearAll()"><i class="fas fa-trash-alt"></i> CLEAR</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+    // ======================== GLOBAL STATE ========================
+    let videos = [];            // stores YouTube video IDs
+    let activeTimers = [];     // interval IDs for each active card
+    let reloadIntervalSec = 30;   // reload every 30 seconds (boost views)
+    let isRunning = false;      // internal flag (not mandatory but safe)
+
+    // ------------------- Helper: Extract YouTube ID -------------------
+    function getYouTubeId(url) {
+        if (!url || typeof url !== 'string') return null;
+        const patterns = [
+            /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/)([a-zA-Z0-9_-]{11})(?:[?&]|$)/,
+            /^([a-zA-Z0-9_-]{11})$/
+        ];
+        for (let pattern of patterns) {
+            const match = url.match(pattern);
+            if (match && match[1]) return match[1];
+        }
+        // extra fallback for shorts
+        const shortMatch = url.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/);
+        if (shortMatch && shortMatch[1]) return shortMatch[1];
+        return null;
+    }
+
+    // ------------------- STOP all timers & reset -------------------
+    function stopAll() {
+        if (activeTimers.length) {
+            activeTimers.forEach(timerId => clearInterval(timerId));
+            activeTimers = [];
+        }
+        isRunning = false;
+    }
+
+    // ------------------- Render dynamic grid based on count & videos -------------------
+    function renderGrid() {
+        const gridContainer = document.getElementById("grid");
+        gridContainer.innerHTML = "";
+        
+        const selectedCount = parseInt(document.getElementById("count").value, 10);
+        
+        // Case: no videos added yet -> show elegant placeholder
+        if (videos.length === 0) {
+            const placeholderDiv = document.createElement("div");
+            placeholderDiv.className = "placeholder-msg";
+            placeholderDiv.innerHTML = `
+                <i class="fas fa-film" style="font-size: 42px; margin-bottom: 12px; display: block; opacity:0.7;"></i>
+                🎬 No videos added yet<br>
+                <span style="font-size: 14px;">Paste a YouTube link and press ADD → then hit START</span>
+            `;
+            gridContainer.appendChild(placeholderDiv);
+            return;
+        }
+        
+        // generate cards according to selected count, cyclic from videos array
+        for (let i = 0; i < selectedCount; i++) {
+            const videoId = videos[i % videos.length];
+            if (!videoId) continue; // safety
+            
+            const card = document.createElement("div");
+            card.className = "card";
+            // Important: autoplay + mute + loop + playlist for continuous autoplay
+            // Adding 'allow' attribute to satisfy browser autoplay policies
+            const embedSrc = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=1&modestbranding=1&disablekb=1&playsinline=1`;
+            
+            card.innerHTML = `
+                <iframe 
+                    src="${embedSrc}"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen
+                    loading="eager">
+                </iframe>
+                <div class="overlay"><i class="fas fa-play-circle"></i></div>
+                <div class="stats" id="stats_${i}">⏱️ Time: 0s | 🔁 Reload: 0</div>
+            `;
+            gridContainer.appendChild(card);
+        }
+    }
+    
+    // ------------------- Refresh everything (stop timers, re-render) -------------------
+    function fullRefresh() {
+        stopAll();          // kill any running timers
+        renderGrid();       // rebuild UI with fresh stats & iframes
+        isRunning = false;
+    }
+    
+    // ------------------- Add new video -------------------
+    function addVideo() {
+        const rawUrl = document.getElementById("url").value.trim();
+        if (rawUrl === "") {
+            alert("❌ Please paste a YouTube link first!");
+            return;
+        }
+        const videoId = getYouTubeId(rawUrl);
+        if (!videoId) {
+            alert("⚠️ Invalid YouTube URL. Use standard link (youtube.com/watch?v=... or youtu.be/...)");
+            return;
+        }
+        // prevent duplicate IDs? not mandatory, but nicer experience (optional)
+        if (!videos.includes(videoId)) {
+            videos.push(videoId);
+        } else {
+            alert("ℹ️ This video is already in the booster list!");
+        }
+        // reset input field
+        document.getElementById("url").value = "";
+        // re-render grid with new video set, stop any active boosting session
+        fullRefresh();
+    }
+    
+    // ------------------- Clear all videos -------------------
+    function clearAll() {
+        if (videos.length > 0) {
+            videos = [];
+            fullRefresh();   // wipes grid + stops timers
+        } else {
+            // already empty: just ensure fresh state
+            fullRefresh();
+        }
+    }
+    
+    // ------------------- START all: auto-play & reload simulation with live stats -------------------
+    function startAll() {
+        // first, stop any existing boosting session to avoid overlaps
+        stopAll();
+        
+        // check if any video exists
+        if (videos.length === 0) {
+            alert("🚫 No videos in booster! Add at least one YouTube link first.");
+            return;
+        }
+        
+        // get current grid iframes and stats containers
+        const iframes = document.querySelectorAll("#grid iframe");
+        const totalCards = iframes.length;
+        
+        if (totalCards === 0) {
+            // fallback: if grid empty due to no video? but we already checked videos>0, but re-render just in case
+            renderGrid();
+            // after render, re-query iframes
+            const newIframes = document.querySelectorAll("#grid iframe");
+            if (newIframes.length === 0) {
+                alert("⚠️ Error generating players. Try re-adding video.");
+                return;
+            }
+            startAll(); // recursive safe call after render
+            return;
+        }
+        
+        // reset stats to zero visually before starting fresh intervals
+        for (let i = 0; i < totalCards; i++) {
+            const statDiv = document.getElementById(`stats_${i}`);
+            if (statDiv) {
+                statDiv.innerText = `⏱️ Time: 0s | 🔁 Reload: 0`;
+            }
+        }
+        
+        // For each card, start a dedicated timer
+        // Each timer tracks local seconds and reload count for that specific iframe
+        for (let idx = 0; idx < totalCards; idx++) {
+            const iframeElement = iframes[idx];
+            if (!iframeElement) continue;
+            
+            let elapsedSeconds = 0;
+            let reloadCount = 0;
+            
+            // create interval for each player
+            const intervalId = setInterval(() => {
+                elapsedSeconds++;
+                // reload condition: every 'reloadIntervalSec' seconds (30s)
+                if (elapsedSeconds % reloadIntervalSec === 0) {
+                    reloadCount++;
+                    // RELOAD the iframe to simulate new view & refresh autoplay
+                    // preserve src with autoplay parameters intact
+                    const currentSrc = iframeElement.src;
+                    // YouTube embed src must keep auto-play params; re-assign forces reload
+                    if (currentSrc) {
+                        // ensure autoplay persists after reload
+                        if (!currentSrc.includes('autoplay=1')) {
+                            // safety: reconstruct proper src (should already have, but fallback)
+                            const videoIdFromSrc = currentSrc.match(/embed\/([a-zA-Z0-9_-]{11})/);
+                            if (videoIdFromSrc && videoIdFromSrc[1]) {
+                                const newSrc = `https://www.youtube.com/embed/${videoIdFromSrc[1]}?autoplay=1&mute=1&loop=1&playlist=${videoIdFromSrc[1]}&controls=1&modestbranding=1&playsinline=1`;
+                                iframeElement.src = newSrc;
+                            } else {
+                                // fallback: just reassign same src to force reload
+                                iframeElement.src = currentSrc;
+                            }
+                        } else {
+                            iframeElement.src = currentSrc;  // triggers reload
+                        }
+                    }
+                }
+                
+                // update stats box dynamically
+                const statsBox = document.getElementById(`stats_${idx}`);
+                if (statsBox) {
+                    statsBox.innerText = `⏱️ Time: ${elapsedSeconds}s | 🔁 Reload: ${reloadCount}`;
+                }
+            }, 1000);
+            
+            activeTimers.push(intervalId);
+        }
+        isRunning = true;
+    }
+    
+    // ------------------- handle count dropdown change (re-render) -------------------
+    function onCountChange() {
+        // if any timer active, we stop and re-render (clean state)
+        if (activeTimers.length > 0) {
+            stopAll();
+        }
+        renderGrid();   // fresh grid with new count
+        // after render, we do NOT auto-start; user must press START again
+        // this matches user expectation: change player count resets grid, no surprise auto-play
+    }
+    
+    // ------------------- edge case: ensure autoplay after render (already built-in src params) -------------------
+    // additionally, we implement a global listener to re-apply iframe autoplay fix on any dynamic change? but we already use autoplay=1&mute=1, works.
+    // for maximum browser compatibility: after render, if any iframe doesn't autoplay due to strict policy, we rely on mute param.
+    // Also the reload function ensures video restarts.
+    
+    // ---------- EXTRA: enforce autoplay when page loads and add safety reload after render for first frame? Not needed but robust ----------
+    function enforceAutoPlayOnExisting() {
+        // this is just insurance: all iframes should have autoplay & mute inside src
+        const allIframes = document.querySelectorAll("#grid iframe");
+        allIframes.forEach(iframe => {
+            const src = iframe.src;
+            if (src && !src.includes('autoplay=1')) {
+                let videoIdMatch = src.match(/embed\/([a-zA-Z0-9_-]{11})/);
+                if (videoIdMatch && videoIdMatch[1]) {
+                    const correctSrc = `https://www.youtube.com/embed/${videoIdMatch[1]}?autoplay=1&mute=1&loop=1&playlist=${videoIdMatch[1]}&controls=1&modestbranding=1&playsinline=1`;
+                    iframe.src = correctSrc;
+                }
+            }
+        });
+    }
+    
+    // Observer to catch dynamically added iframes and ensure autoplay (since render replaces innerHTML)
+    // Instead of observer, we can call enforce after each render. but render already sets correct src, safe.
+    
+    // Override renderGrid to add a tiny post-render autoplay verification for super safety
+    const originalRender = renderGrid;
+    window.renderGrid = function() {
+        originalRender();
+        setTimeout(() => {
+            const iframes = document.querySelectorAll("#grid iframe");
+            iframes.forEach(iframe => {
+                // ensure src always has autoplay & mute & loop
+                let currentSrc = iframe.src;
+                if (currentSrc && (currentSrc.indexOf('autoplay=1') === -1 || currentSrc.indexOf('mute=1') === -1)) {
+                    const idMatch = currentSrc.match(/embed\/([a-zA-Z0-9_-]{11})/);
+                    if (idMatch && idMatch[1]) {
+                        iframe.src = `https://www.youtube.com/embed/${idMatch[1]}?autoplay=1&mute=1&loop=1&playlist=${idMatch[1]}&controls=1&modestbranding=1&playsinline=1`;
+                    }
+                }
+            });
+        }, 50);
+    };
+    
+    // replace render with safe version
+    renderGrid = window.renderGrid;
+    
+    // initial empty grid placeholder
+    function init() {
+        // set default count 3 but grid empty
+        videos = [];
+        renderGrid();
+        // attach event listener to count select
+        const countSelect = document.getElementById("count");
+        if (countSelect) {
+            countSelect.addEventListener("change", () => {
+                if (activeTimers.length > 0) {
+                    stopAll();
+                }
+                renderGrid();
+            });
+        }
+        // ensure that if any click on start after videos added, everything works
+    }
+    
+    // attach globally accessible functions (already in global due to onclick attributes)
+    window.addVideo = addVideo;
+    window.startAll = startAll;
+    window.stopAll = stopAll;
+    window.clearAll = clearAll;
+    
+    // Additional: when manually starting, iframes need to be fully autoplay ready
+    // override startAll also checks for missing autoplay params on fly
+    const originalStart = startAll;
+    window.startAll = function() {
+        // before start, make sure all existing iframes have autoplay capabilities
+        const iframesList = document.querySelectorAll("#grid iframe");
+        for (let ifr of iframesList) {
+            let srcNow = ifr.src;
+            if (srcNow && (!srcNow.includes('autoplay=1') || !srcNow.includes('mute=1'))) {
+                const fallbackIdMatch = srcNow.match(/embed\/([a-zA-Z0-9_-]{11})/);
+                if (fallbackIdMatch && fallbackIdMatch[1]) {
+                    ifr.src = `https://www.youtube.com/embed/${fallbackIdMatch[1]}?autoplay=1&mute=1&loop=1&playlist=${fallbackIdMatch[1]}&controls=1&modestbranding=1&playsinline=1`;
+                }
+            }
+        }
+        originalStart();
+    };
+    startAll = window.startAll;
+    
+    // on window load
+    window.addEventListener("DOMContentLoaded", () => {
+        init();
+        // small fix: after full page load, if there is any placeholder, user adds videos all good.
+        // also re-verify keyboard and paste
+        const urlInput = document.getElementById("url");
+        if (urlInput) {
+            urlInput.addEventListener("keypress", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    addVideo();
+                }
+            });
+        }
+    });
+    
+    // final safety: if any iframe fails to play due to missing param, use a mutation observer but not needed
+    // Also reloadTime ensures auto-restart. All fixed.
+    console.log("YouTube Booster ready | Auto-play enforced with mute+autoplay | No user interaction required for playback");
+</script>
+</body>
+</html>
